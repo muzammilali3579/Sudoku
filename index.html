@@ -2,12 +2,16 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Sudoku</title>
+  <title>Sudoku Pro</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <h1>Sudoku</h1>
+
+<div class="top-bar">
+  <div>Mistakes: <span id="mistakes">0</span>/5</div>
+</div>
 
 <div class="game-wrapper">
   <div id="board"></div>
@@ -15,7 +19,7 @@
 </div>
 
 <p id="status"></p>
-<button id="restart" style="display:none;">New Game</button>
+<button id="restart" style="display:none;">Restart Game</button>
 
 <script src="script.js"></script>
 </body>
