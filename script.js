@@ -2,10 +2,13 @@ const boardEl = document.getElementById("board");
 const numberPad = document.getElementById("numberPad");
 const statusText = document.getElementById("status");
 const restartBtn = document.getElementById("restart");
+const mistakesDisplay = document.getElementById("mistakes");
 
 let solution = [];
 let puzzle = [];
 let selectedCell = null;
+let mistakes = 0;
+let gameOver = false;
 
 /* -------- Sudoku Generator -------- */
 
@@ -22,12 +25,12 @@ function isValid(board, row, col, num) {
     if (board[row][i] === num || board[i][col] === num)
       return false;
 
-  let boxRow = Math.floor(row/3)*3;
-  let boxCol = Math.floor(col/3)*3;
+  let br = Math.floor(row/3)*3;
+  let bc = Math.floor(col/3)*3;
 
   for (let r=0;r<3;r++)
     for (let c=0;c<3;c++)
-      if (board[boxRow+r][boxCol+c] === num)
+      if (board[br+r][bc+c] === num)
         return false;
 
   return true;
@@ -74,6 +77,9 @@ function renderBoard(){
   boardEl.innerHTML="";
   statusText.textContent="";
   restartBtn.style.display="none";
+  mistakes=0;
+  gameOver=false;
+  mistakesDisplay.textContent=mistakes;
 
   for(let r=0;r<9;r++){
     for(let c=0;c<9;c++){
@@ -94,14 +100,14 @@ function renderBoard(){
   }
 }
 
-/* -------- Selection & Highlight -------- */
+/* -------- Selection -------- */
 
 function selectCell(cell){
+  if(gameOver) return;
   if(cell.classList.contains("fixed")) return;
 
-  document.querySelectorAll(".cell").forEach(c=>{
-    c.classList.remove("selected","related");
-  });
+  document.querySelectorAll(".cell")
+    .forEach(c=>c.classList.remove("selected","related"));
 
   selectedCell=cell;
   cell.classList.add("selected");
@@ -111,16 +117,6 @@ function selectCell(cell){
 
   document.querySelectorAll(`.cell[data-row='${row}'], .cell[data-col='${col}']`)
     .forEach(c=>c.classList.add("related"));
-
-  let boxRow=Math.floor(row/3)*3;
-  let boxCol=Math.floor(col/3)*3;
-
-  document.querySelectorAll(".cell").forEach(c=>{
-    let r=c.dataset.row;
-    let cc=c.dataset.col;
-    if(r>=boxRow && r<boxRow+3 && cc>=boxCol && cc<boxCol+3)
-      c.classList.add("related");
-  });
 }
 
 /* -------- Number Pad -------- */
@@ -137,88 +133,69 @@ function createNumberPad(){
 }
 
 function placeNumber(num){
-  if(!selectedCell) return;
+  if(!selectedCell || gameOver) return;
 
   let r=selectedCell.dataset.row;
   let c=selectedCell.dataset.col;
 
-  // prevent wrong move
   if(solution[r][c]!==num){
-    selectedCell.style.background="#ffb3b3";
-    setTimeout(()=>selectCell(selectedCell),300);
+    mistakes++;
+    mistakesDisplay.textContent=mistakes;
+    selectedCell.classList.add("wrong");
+
+    setTimeout(()=>{
+      selectedCell.classList.remove("wrong");
+    },500);
+
+    if(mistakes>=5){
+      statusText.textContent="❌ Game Over! You made 5 mistakes.";
+      gameOver=true;
+      restartBtn.style.display="inline-block";
+    }
     return;
   }
 
   selectedCell.textContent=num;
+  selectedCell.classList.add("correct");
   puzzle[r][c]=num;
   selectedCell.classList.remove("selected");
   selectedCell=null;
 
-  checkCompletion();
-  checkFinishedLines();
+  checkWin();
+  checkCompletedLines();
 }
 
-/* -------- Highlight Completed Lines -------- */
+/* -------- Completed Highlight -------- */
 
-function checkFinishedLines(){
-  document.querySelectorAll(".cell").forEach(c=>c.classList.remove("complete"));
+function checkCompletedLines(){
+  document.querySelectorAll(".cell")
+    .forEach(c=>c.classList.remove("complete"));
 
   for(let i=0;i<9;i++){
-    if(isRowComplete(i)) highlightRow(i);
-    if(isColComplete(i)) highlightCol(i);
+    if(puzzle[i].every((v,j)=>v===solution[i][j]))
+      document.querySelectorAll(`.cell[data-row='${i}']`)
+        .forEach(c=>c.classList.add("complete"));
+
+    let colComplete=true;
+    for(let r=0;r<9;r++)
+      if(puzzle[r][i]!==solution[r][i]) colComplete=false;
+
+    if(colComplete)
+      document.querySelectorAll(`.cell[data-col='${i}']`)
+        .forEach(c=>c.classList.add("complete"));
   }
-
-  for(let r=0;r<9;r+=3)
-    for(let c=0;c<9;c+=3)
-      if(isBoxComplete(r,c)) highlightBox(r,c);
 }
 
-function isRowComplete(r){
-  return puzzle[r].every((v,i)=>v===solution[r][i]);
-}
+/* -------- Win -------- */
 
-function isColComplete(c){
-  for(let r=0;r<9;r++)
-    if(puzzle[r][c]!==solution[r][c]) return false;
-  return true;
-}
-
-function isBoxComplete(sr,sc){
-  for(let r=0;r<3;r++)
-    for(let c=0;c<3;c++)
-      if(puzzle[sr+r][sc+c]!==solution[sr+r][sc+c])
-        return false;
-  return true;
-}
-
-function highlightRow(r){
-  document.querySelectorAll(`.cell[data-row='${r}']`)
-    .forEach(c=>c.classList.add("complete"));
-}
-
-function highlightCol(c){
-  document.querySelectorAll(`.cell[data-col='${c}']`)
-    .forEach(c=>c.classList.add("complete"));
-}
-
-function highlightBox(sr,sc){
-  document.querySelectorAll(".cell").forEach(c=>{
-    let r=c.dataset.row;
-    let cc=c.dataset.col;
-    if(r>=sr && r<sr+3 && cc>=sc && cc<sc+3)
-      c.classList.add("complete");
-  });
-}
-
-/* -------- Win Check -------- */
-
-function checkCompletion(){
+function checkWin(){
   for(let r=0;r<9;r++)
     for(let c=0;c<9;c++)
       if(puzzle[r][c]!==solution[r][c]) return;
 
-  statusText.textContent="🎉 You Solved The Sudoku!";
+  statusText.textContent="🎉 Congratulations! You Solved It!";
   restartBtn.style.display="inline-block";
+  gameOver=true;
 }
 
 /* -------- Restart -------- */
