@@ -1,48 +1,63 @@
 body {
-  font-family: Arial, sans-serif;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #1e3c72, #2a5298);
   text-align: center;
-  background: #f2f2f2;
+  color: white;
+  margin: 0;
 }
 
 h1 {
   margin-top: 20px;
 }
 
-#game-container {
+.game-wrapper {
   display: flex;
   justify-content: center;
-  gap: 40px;
-  margin-top: 20px;
+  gap: 50px;
+  margin-top: 30px;
 }
 
 #board {
   display: grid;
-  grid-template-columns: repeat(9, 50px);
-  grid-template-rows: repeat(9, 50px);
+  grid-template-columns: repeat(9, 55px);
+  grid-template-rows: repeat(9, 55px);
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
 }
 
 .cell {
-  border: 1px solid #888;
-  font-size: 20px;
+  border: 1px solid #ccc;
+  font-size: 22px;
   font-weight: bold;
+  color: #333;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  background: white;
+  transition: 0.2s;
 }
 
 .cell.fixed {
-  background: #ddd;
+  background: #e6e6e6;
   cursor: default;
 }
 
 .cell.selected {
-  background: #cce5ff;
+  background: #cce5ff !important;
 }
 
-.cell.highlight {
-  background: #b8f5b8 !important;
+.cell.related {
+  background: #eaf4ff;
+}
+
+.cell.complete {
+  background: #b9f6ca !important;
+}
+
+.cell:hover {
+  background: #f1f1f1;
 }
 
 #board div:nth-child(3n) {
@@ -54,28 +69,31 @@ h1 {
   border-bottom: 3px solid black;
 }
 
-#number-pad {
+#numberPad {
   display: grid;
-  grid-template-columns: repeat(3, 50px);
-  gap: 10px;
-  height: fit-content;
+  grid-template-columns: repeat(3, 60px);
+  gap: 15px;
 }
 
-.number-btn {
+.num-btn {
   padding: 15px;
-  background: #4CAF50;
-  color: white;
-  font-size: 18px;
+  background: #ff9800;
+  border-radius: 8px;
+  font-size: 20px;
   cursor: pointer;
-  border-radius: 6px;
+  color: white;
+  transition: 0.2s;
 }
 
-.number-btn:hover {
-  background: #45a049;
+.num-btn:hover {
+  background: #e68900;
 }
 
 button {
-  padding: 10px 20px;
   margin-top: 20px;
+  padding: 12px 25px;
   font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
 }
