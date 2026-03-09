@@ -7,10 +7,7 @@ const mistakesDisplay = document.getElementById("mistakes");
 let solution = [];
 let puzzle = [];
 let selectedCell = null;
-
 let mistakes = 0;
-let maxMistakes = 10;
-let refillUsed = false;
 let gameOver = false;
 
 /* ---------------- Sudoku Generator ---------------- */
@@ -74,7 +71,7 @@ function generateSudoku() {
   }
 }
 
-/* ---------------- Render ---------------- */
+/* ---------------- Render Board ---------------- */
 
 function renderBoard() {
   boardEl.innerHTML = "";
@@ -82,8 +79,6 @@ function renderBoard() {
   restartBtn.style.display = "none";
 
   mistakes = 0;
-  maxMistakes = 10;
-  refillUsed = false;
   gameOver = false;
   mistakesDisplay.textContent = mistakes;
 
@@ -106,7 +101,7 @@ function renderBoard() {
   }
 }
 
-/* ---------------- Selection ---------------- */
+/* ---------------- Cell Selection ---------------- */
 
 function selectCell(cell) {
   if (gameOver) return;
@@ -163,20 +158,11 @@ function placeNumber(num) {
       selectedCell.classList.remove("wrong");
     }, 400);
 
-    /* ----- Refill Logic ----- */
-    if (mistakes >= maxMistakes) {
-      if (!refillUsed) {
-        refillUsed = true;
-        maxMistakes += 5;
-        statusText.textContent = "⚡ +5 Mistakes Refilled! Keep Playing!";
-        setTimeout(() => statusText.textContent = "", 2000);
-      } else {
-        statusText.textContent = "❌ Game Over!";
-        gameOver = true;
-        restartBtn.style.display = "inline-block";
-      }
+    if (mistakes >= 20) {
+      statusText.textContent = "❌ Game Over! You made 10 mistakes.";
+      gameOver = true;
+      restartBtn.style.display = "inline-block";
     }
-
     return;
   }
 
@@ -191,45 +177,63 @@ function placeNumber(num) {
   checkWin();
 }
 
-/* ---------------- Completed Highlight ---------------- */
+/* ---------------- Completed Highlights ---------------- */
 
 function checkCompletedLines() {
+
   document.querySelectorAll(".cell")
     .forEach(c => c.classList.remove("complete"));
 
+  // Rows
   for (let r = 0; r < 9; r++) {
-    if (puzzle[r].every((v,i) => v === solution[r][i])) {
+    let rowComplete = true;
+    for (let c = 0; c < 9; c++) {
+      if (puzzle[r][c] !== solution[r][c]) {
+        rowComplete = false;
+        break;
+      }
+    }
+    if (rowComplete) {
       document.querySelectorAll(`.cell[data-row='${r}']`)
         .forEach(c => c.classList.add("complete"));
     }
   }
 
+  // Columns
   for (let c = 0; c < 9; c++) {
     let colComplete = true;
-    for (let r = 0; r < 9; r++)
-      if (puzzle[r][c] !== solution[r][c]) colComplete = false;
-
+    for (let r = 0; r < 9; r++) {
+      if (puzzle[r][c] !== solution[r][c]) {
+        colComplete = false;
+        break;
+      }
+    }
     if (colComplete) {
       document.querySelectorAll(`.cell[data-col='${c}']`)
         .forEach(c => c.classList.add("complete"));
     }
   }
 
+  // 3x3 Boxes
   for (let br = 0; br < 9; br += 3) {
     for (let bc = 0; bc < 9; bc += 3) {
 
       let boxComplete = true;
 
-      for (let r = 0; r < 3; r++)
-        for (let c = 0; c < 3; c++)
-          if (puzzle[br+r][bc+c] !== solution[br+r][bc+c])
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (puzzle[br + r][bc + c] !== solution[br + r][bc + c]) {
             boxComplete = false;
+            break;
+          }
+        }
+      }
 
       if (boxComplete) {
         document.querySelectorAll(".cell").forEach(cell => {
           let r = parseInt(cell.dataset.row);
           let c = parseInt(cell.dataset.col);
-          if (r >= br && r < br+3 && c >= bc && c < bc+3)
+          if (r >= br && r < br + 3 && c >= bc && c < bc + 3)
             cell.classList.add("complete");
         });
       }
@@ -237,7 +241,7 @@ function checkCompletedLines() {
   }
 }
 
-/* ---------------- Win ---------------- */
+/* ---------------- Win Check ---------------- */
 
 function checkWin() {
   for (let r = 0; r < 9; r++)
@@ -245,7 +249,7 @@ function checkWin() {
       if (puzzle[r][c] !== solution[r][c])
         return;
 
-  statusText.textContent = "🎉 You Solved It!";
+  statusText.textContent = "🎉 Congratulations! You Solved It!";
   gameOver = true;
   restartBtn.style.display = "inline-block";
 }
